@@ -51,6 +51,10 @@ Spec: ./spec.md · Status: Approved · Approved by: Bhagwantsingh Rupera
 | `server/test/helpers.ts` | New: in-memory MongoDB, fresh app per test | All in part |
 | `server/test/register.test.ts`, `login.test.ts`, `me.test.ts`, `auth-work.test.ts`, `rate-limit.test.ts`, `audit-log.test.ts` | New tests | AC-1 to AC-8, AC-10, AC-11 |
 | `docs/system/overview.md` | Auth flow and `users` collection | Living docs |
+| `server/package.json` | Add the approved auth and test packages (added 2026-12-15) | FR-1 to FR-3, NFR-3 |
+| `server/src/index.ts` | Pass JWT_SECRET to the app; build the unique index before listening (added 2026-12-15) | FR-1, FR-2 |
+| `server/test/app.test.ts` | Give the app a test secret; no assertion changes (added 2026-12-15) | Keeps part 1 tests running |
+| `README.md` | Describe the endpoints (added 2026-12-15) | FR-14 |
 
 ### Part 3: client foundation and theme
 | File | Change | Why (FR/AC) |
