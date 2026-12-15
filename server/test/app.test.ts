@@ -79,6 +79,10 @@ describe('AC-11: request IDs and errors', () => {
 
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ message: 'Request body is not valid JSON.' });
+    expect(res.headers['x-request-id']).toMatch(UUID);
+    expect(logLines.map((line) => JSON.parse(line))).toMatchObject([
+      { level: 'warn', event: 'request_rejected', requestId: res.headers['x-request-id'] },
+    ]);
     expect(logLines.join('\n')).not.toContain('leaked');
   });
 
@@ -89,6 +93,7 @@ describe('AC-11: request IDs and errors', () => {
 
     expect(res.status).toBe(413);
     expect(res.body).toEqual({ message: 'The request could not be processed.' });
+    expect(res.headers['x-request-id']).toMatch(UUID);
   });
 
   it('hides the detail of an unexpected error and logs it under the request ID', async () => {
