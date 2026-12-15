@@ -6,10 +6,10 @@ A small to-do web app where users create, complete and delete tasks. It exists t
 
 ## Modules
 
-| Module                              | Folder    | State                            |
-| ----------------------------------- | --------- | -------------------------------- |
-| Backend: Express and TypeScript API | `server/` | Register, login and current user |
-| Frontend: Angular                   | `client/` | Not started                      |
+| Module                              | Folder    | State                                       |
+| ----------------------------------- | --------- | ------------------------------------------- |
+| Backend: Express and TypeScript API | `server/` | Register, login and current user            |
+| Frontend: Angular                   | `client/` | Theme and sign-in services; pages come next |
 
 Inside `server/src`:
 
@@ -19,6 +19,13 @@ Inside `server/src`:
 - `lib/` holds the logger.
 - `middleware/` holds request IDs, error handling, input validation, rate limits and the sign-in check (`requireAuth`).
 - `modules/` holds one folder per feature. `modules/auth/` has the routes, controller, service, schemas, token code and user model.
+
+Inside `client/src`:
+
+- `app/core/` holds what the whole app shares: `auth/` (service, interceptor, guard) and `theme/` (service and toggle).
+- `app/features/` will hold one folder per feature.
+- `styles/_theme.scss` holds every colour, space, radius and shadow as CSS variables. `styles/_forms.scss` holds the card, field and button styles.
+- `environments/environment.ts` holds the API address.
 
 ## Data flow
 
@@ -37,6 +44,13 @@ Each API request passes through these steps in order:
 - **`requireAuth`** protects a route. It checks the Bearer token, loads the user into `res.locals.user`, and returns 401 if either fails. The route must still check access to the specific resource.
 - Register and login are limited per IP address, with counts held in memory. This suits a single server only.
 - Registrations, successful logins and failed logins are logged for audit.
+
+In the client:
+
+- `AuthService` calls the API and keeps the token in localStorage.
+- `authInterceptor` adds the Bearer token to requests to this API only. If the API rejects the token, it signs the user out.
+- `authGuard` sends visitors without an unexpired token to `/signin`. It only decides which page to show; the API does the real check.
+- `ThemeService` follows the device's light/dark setting until the user picks a theme, which is kept in localStorage.
 
 Logs are one JSON object per line on standard output, with emails masked.
 
