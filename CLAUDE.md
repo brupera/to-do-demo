@@ -1,21 +1,24 @@
 # to-do-demo
 
 ## What this is
+
 A small to-do web app where users create, complete and delete tasks.
 It exists to demonstrate the AI-native SDLC kit end to end. Details in docs/system/overview.md.
 
 ## Commands
-No code exists yet. These are proposed; confirm them when the app is scaffolded, then remove the `(proposed)` marks.
-- Install: `npm ci` (proposed)
-- Build: `npm run build` (proposed)
-- Test all: `npm test` (proposed)
-- Test one file: `npm test -- <path>` (proposed)
-- Lint: `npm run lint` (proposed)
-- Format: `npm run format` (proposed)
 
-Install Prettier and ESLint at the repo root: the stack-angular-node plugin runs them from there after each edit.
+Run from the repo root.
+
+- Install: `npm ci`
+- Build: `npm run build`
+- Test all: `npm test`
+- Test one file: `npm test -- <path>` (path from the repo root, such as `server/test/app.test.ts`)
+- Lint: `npm run lint`
+- Format: `npm run format`
+- Add packages with npm 11.21 or later; see README.md.
 
 ## How we work
+
 - Jira project key: TODO
 - Every change has a folder docs/changes/<JIRA-KEY>-<slug>/ with intent.md, spec.md and plan.md.
 - No code before plan.md is approved. Write failing tests first.
@@ -24,8 +27,13 @@ Install Prettier and ESLint at the repo root: the stack-angular-node plugin runs
 - Update docs/system/ when a change alters how the system works.
 
 ## Architecture
-- Angular frontend and Node.js backend.
-- TODO: modules, where business logic lives, how the frontend talks to the backend, the database.
+
+- npm workspaces. `server` is the Express and TypeScript API; `client` (Angular) is added in a later part of TODO-1.
+- `server/src/app.ts` builds the app; `index.ts` checks settings, connects to MongoDB and starts it.
+- Shared code is in `config/`, `lib/` and `middleware/`. Each feature gets its own folder under `modules/`.
+- The client calls the API over HTTP with JSON. Every error body is `{ message }`.
+- MongoDB through Mongoose.
 
 ## Known mistakes
+
 Add one line each time Claude repeats an error.
