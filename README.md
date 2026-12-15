@@ -2,7 +2,7 @@
 
 A small to-do web app where users create, complete and delete tasks. It exists to demonstrate the AI-native SDLC kit end to end.
 
-So far the repository holds the API for creating an account and signing in. The web client comes next.
+So far you can create an account, sign in, see a welcome page and log out, in a light or dark theme. The to-do features come later.
 
 ## Prerequisites
 
@@ -30,21 +30,31 @@ npm ci
    node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
    ```
 
-| Setting      | Meaning                                       |
-| ------------ | --------------------------------------------- |
-| `PORT`       | Port the API listens on. Defaults to 3000.    |
-| `MONGO_URI`  | MongoDB connection string. Required.          |
-| `JWT_SECRET` | Signs sign-in tokens. At least 32 characters. |
+| Setting      | Meaning                                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `PORT`       | Port the API listens on. Defaults to 3000. If you change it, also change `client/src/environments/environment.ts`. |
+| `MONGO_URI`  | MongoDB connection string. Required.                                                                               |
+| `JWT_SECRET` | Signs sign-in tokens. At least 32 characters.                                                                      |
 
 Never commit `server/.env`.
 
-## Run the server
+## Run the app
+
+Start MongoDB, then run each of these in its own terminal from the repository root:
 
 ```
 npm run dev --workspace server
 ```
 
-The API is then at `http://localhost:3000`, and the server restarts when its code changes. Its endpoints are:
+```
+npm run dev --workspace client
+```
+
+Open `http://localhost:4200`, choose **Create an account**, then sign in. The client must run on port 4200, because the API accepts browser requests only from there.
+
+## The API
+
+The API runs at `http://localhost:3000`, and the server restarts when its code changes. Its endpoints are:
 
 | Endpoint                  | Send                                   | Returns                                              |
 | ------------------------- | -------------------------------------- | ---------------------------------------------------- |
@@ -54,7 +64,7 @@ The API is then at `http://localhost:3000`, and the server restarts when its cod
 
 Errors are always `{ message }`. Each IP address gets 10 login and 5 register requests per 15 minutes, then 429. Restarting the server resets the counts.
 
-To run the compiled version instead:
+To run the compiled server instead of the development one:
 
 ```
 npm run build
@@ -63,14 +73,39 @@ npm start --workspace server
 
 ## Check your changes
 
-| Command                               | What it does                   |
-| ------------------------------------- | ------------------------------ |
-| `npm test`                            | Runs all tests                 |
-| `npm test -- server/test/app.test.ts` | Runs one test file             |
-| `npm run lint`                        | Checks the code with ESLint    |
-| `npm run format`                      | Formats the code with Prettier |
+| Command                               | What it does                           |
+| ------------------------------------- | -------------------------------------- |
+| `npm test`                            | Runs all unit and API tests            |
+| `npm test -- server/test/app.test.ts` | Runs one test file                     |
+| `npm run e2e`                         | Runs the end-to-end tests in a browser |
+| `npm run lint`                        | Checks the code with ESLint            |
+| `npm run format`                      | Formats the code with Prettier         |
 
-The first `npm test` on a machine downloads MongoDB for the tests (about 900 MB), so it can take several minutes. The tests do not use your own MongoDB.
+Before the first `npm run e2e`, install its browser with `npx playwright install chromium`. The end-to-end tests start their own client and API, so stop yours first: ports 3000 and 4200 must be free.
+
+The first `npm test` or `npm run e2e` on a machine downloads MongoDB for the tests (about 900 MB), so it can take several minutes. The tests do not use your own MongoDB.
+
+## Folders
+
+```
+client/                   Angular app
+  src/app/core/           Shared: auth service, interceptor and guard; theme
+  src/app/features/       One folder per feature: auth (sign up, sign in), home
+  src/environments/       API address
+  src/styles/             Theme variables and form styles
+server/                   Express API
+  src/config/             Settings
+  src/lib/                Logger
+  src/middleware/         Request IDs, errors, validation, rate limits, sign-in check
+  src/modules/            One folder per feature: auth
+  test/                   API tests
+e2e/                      End-to-end tests
+scripts/                  Test runner script
+docs/changes/             Intent, spec and plan for each change
+docs/system/              How the system works
+```
+
+To add a feature, create a folder under `server/src/modules/` and one under `client/src/app/features/`. Protect its API routes with `requireAuth` and its pages with `authGuard`.
 
 ## Adding or updating packages
 

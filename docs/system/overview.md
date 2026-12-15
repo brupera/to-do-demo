@@ -6,10 +6,10 @@ A small to-do web app where users create, complete and delete tasks. It exists t
 
 ## Modules
 
-| Module                              | Folder    | State                                       |
-| ----------------------------------- | --------- | ------------------------------------------- |
-| Backend: Express and TypeScript API | `server/` | Register, login and current user            |
-| Frontend: Angular                   | `client/` | Theme and sign-in services; pages come next |
+| Module                              | Folder    | State                            |
+| ----------------------------------- | --------- | -------------------------------- |
+| Backend: Express and TypeScript API | `server/` | Register, login and current user |
+| Frontend: Angular                   | `client/` | Sign up, sign in and home pages  |
 
 Inside `server/src`:
 
@@ -23,7 +23,7 @@ Inside `server/src`:
 Inside `client/src`:
 
 - `app/core/` holds what the whole app shares: `auth/` (service, interceptor, guard) and `theme/` (service and toggle).
-- `app/features/` will hold one folder per feature.
+- `app/features/` holds one folder per feature: `auth/` (sign up, sign in) and `home/`. Each page loads only when it is opened.
 - `styles/_theme.scss` holds every colour, space, radius and shadow as CSS variables. `styles/_forms.scss` holds the card, field and button styles.
 - `environments/environment.ts` holds the API address.
 
@@ -47,6 +47,7 @@ Each API request passes through these steps in order:
 
 In the client:
 
+- `/signup` goes to `/signin` with the API's message, `/signin` goes to `/home`, and logging out returns to `/signin`. The default address and unknown addresses also go to `/signin`.
 - `AuthService` calls the API and keeps the token in localStorage.
 - `authInterceptor` adds the Bearer token to requests to this API only. If the API rejects the token, it signs the user out.
 - `authGuard` sends visitors without an unexpired token to `/signin`. It only decides which page to show; the API does the real check.
