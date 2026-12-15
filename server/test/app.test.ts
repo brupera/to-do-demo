@@ -126,6 +126,12 @@ describe('AC-11: log entries', () => {
     expect(Date.parse(entry.time)).not.toBeNaN();
   });
 
+  it.each(["a'b@example.com", "o'brien@example.com"])('masks all of %s', (email) => {
+    log('info', 'example', { email });
+
+    expect(JSON.parse(logLines[0] ?? '').email).toBe(`${email[0]}***@example.com`);
+  });
+
   it('masks emails wherever they appear', () => {
     log('info', 'example', { email: 'ada@example.com', note: 'duplicate key: bob@example.com' });
 

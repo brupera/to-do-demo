@@ -1,4 +1,4 @@
-const EMAIL = /([^\s"'<>:@\\])[^\s"'<>:@\\]*@([^\s"'<>:@\\]+)/g;
+const EMAIL = /([^\s"<>:@\\])[^\s"<>:@\\]*@([^\s"'<>:@\\]+)/g;
 
 /**
  * Writes one JSON line. Emails are masked wherever they appear, including inside error messages.
