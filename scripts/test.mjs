@@ -2,11 +2,14 @@
 //   npm test
 //   npm test -- server/test/app.test.ts
 import { spawnSync } from 'node:child_process';
+import { realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
-const root = path.resolve(import.meta.dirname, '..');
-const require = createRequire(import.meta.url);
+// On Windows the shell may report the drive as "c:" or "C:". Vitest loads itself twice and fails if
+// the two are mixed, so use the real path everywhere.
+const root = realpathSync.native(path.resolve(import.meta.dirname, '..'));
+const require = createRequire(path.join(root, 'package.json'));
 const vitest = path.join(path.dirname(require.resolve('vitest/package.json')), 'vitest.mjs');
 
 const runners = {
