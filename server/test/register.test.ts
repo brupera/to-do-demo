@@ -1,5 +1,6 @@
 import bcrypt from 'bcrypt';
 import { describe, expect, it } from 'vitest';
+import { User } from '../src/modules/auth/user.model.js';
 import { ada, api, register, useDatabase, users } from './helpers.js';
 
 const NEUTRAL = { message: 'If this email is new, your account is ready. Please sign in.' };
@@ -19,6 +20,13 @@ describe('AC-1: register a new email', () => {
     expect(stored?.passwordHash).toMatch(/^\$2b\$12\$/);
     expect(await bcrypt.compare(ada.password, stored?.passwordHash)).toBe(true);
     expect(JSON.stringify(stored)).not.toContain(ada.password);
+  });
+
+  it('leaves the hash out of queries unless asked for it', async () => {
+    await register(api());
+
+    expect((await User.findOne())?.passwordHash).toBeUndefined();
+    expect((await User.findOne().select('+passwordHash'))?.passwordHash).toMatch(/^\$2b\$/);
   });
 
   it('trims the name, and trims and lower-cases the email', async () => {
