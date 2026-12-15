@@ -36,6 +36,12 @@ a {
   min-height: 100dvh;
   // Leaves room for the theme toggle above the card.
   padding: calc(var(--space-8) + 2.75rem) var(--space-4) var(--space-8);
+
+  // The page component, which would otherwise shrink to fit its content.
+  > * {
+    width: 100%;
+    max-width: 26rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
