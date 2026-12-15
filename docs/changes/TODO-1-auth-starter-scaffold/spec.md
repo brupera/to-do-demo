@@ -34,7 +34,7 @@ Intent: ./intent.md · Status: Approved · Approved by: Bhagwantsingh Rupera
 ## Non-functional requirements
 - NFR-1 Passwords are hashed with bcrypt, cost 12. The hash is never returned or logged.
 - NFR-2 Register and login do the same bcrypt work whether or not the email exists, so response time does not give it away.
-- NFR-3 Register and login are rate-limited per IP address and return 429 over the limit. Proposed: 10 login and 5 register requests per 15 minutes (see Flagged concerns).
+- NFR-3 Register and login are rate-limited per IP address and return 429 over the limit. The limits are 10 login and 5 register requests per 15 minutes.
 - NFR-4 Registration attempts, successful logins and failed logins are logged with a request ID and masked email. Passwords, tokens and full emails are never logged.
 - NFR-5 Every response carries an `X-Request-Id` header. Unexpected errors return a generic message, and details are logged under that ID.
 - NFR-6 The server refuses to start if MONGO_URI is missing, or if JWT_SECRET is missing or shorter than 32 characters.
@@ -121,13 +121,13 @@ No mock supplied. The look follows the intent:
 ## Flagged concerns
 | Concern | Policy | Owner | Resolution |
 | --- | --- | --- | --- |
-| A script injected into the page could read the token in localStorage. The product decision is to accept this for now. | security-baseline (general; no specific rule) | Security owner | |
-| Someone can still test an email by registering it with their own password and then trying to log in. Closing this gap needs email verification, which is out of scope. | security-baseline rule 8 | Security owner | |
-| A person who registers an email they already use gets no hint that the account exists, and may be confused when the new password fails. | security-baseline rule 8 | Product owner | |
-| Are the proposed rate limits right? Counts are held in memory, so they reset on restart and are not shared between servers. | security-baseline rule 9 | Security owner | |
-| Logout removes the token from the browser only. A copied token works until it expires, up to 1 hour. | security-baseline rule 6 | Security owner | |
-| HTTPS is not set up because deployment is out of scope. It is needed before any non-local use. | security-baseline rule 11 | Architect | |
-| Packages not named in the intent. Runtime: `jsonwebtoken`, `cors`, `zod`, `express-rate-limit`, `@fontsource/inter`. Development: Prettier, ESLint, a unit test runner, `supertest`, `mongodb-memory-server`, Playwright with `@axe-core/playwright`. | security-baseline rule 10 | Architect | |
+| A script injected into the page could read the token in localStorage. The product decision is to accept this for now. | security-baseline (general; no specific rule) | Security owner | Accepted for the demo; revisit before real users. (Bhagwantsingh Rupera, 2026-12-15) |
+| Someone can still test an email by registering it with their own password and then trying to log in. Closing this gap needs email verification, which is out of scope. | security-baseline rule 8 | Security owner | Accepted for the demo; email verification would be a later change. (Bhagwantsingh Rupera, 2026-12-15) |
+| A person who registers an email they already use gets no hint that the account exists, and may be confused when the new password fails. | security-baseline rule 8 | Product owner | Accepted; the neutral message already tells them to sign in. (Bhagwantsingh Rupera, 2026-12-15) |
+| Are the proposed rate limits right? Counts are held in memory, so they reset on restart and are not shared between servers. | security-baseline rule 9 | Security owner | Approved: 10 login and 5 register requests per 15 minutes per IP address, held in memory, for a single server. (Bhagwantsingh Rupera, 2026-12-15) |
+| Logout removes the token from the browser only. A copied token works until it expires, up to 1 hour. | security-baseline rule 6 | Security owner | Accepted; the 1-hour expiry limits the risk. (Bhagwantsingh Rupera, 2026-12-15) |
+| HTTPS is not set up because deployment is out of scope. It is needed before any non-local use. | security-baseline rule 11 | Architect | Accepted for local use only; required before any deployment. (Bhagwantsingh Rupera, 2026-12-15) |
+| Packages not named in the intent. Runtime: `jsonwebtoken`, `cors`, `zod`, `express-rate-limit`, `@fontsource/inter`. Development: Prettier, ESLint, a unit test runner, `supertest`, `mongodb-memory-server`, Playwright with `@axe-core/playwright`. | security-baseline rule 10 | Architect | Approved as listed, with a vulnerability check at install. (Bhagwantsingh Rupera, 2026-12-15) |
 
 ## Test approach
 Integration tests call the API against an in-memory MongoDB. End-to-end tests run both apps in a browser.
