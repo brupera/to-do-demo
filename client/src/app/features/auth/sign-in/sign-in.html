@@ -1,0 +1,42 @@
+<section class="card">
+  <h1>Sign in</h1>
+  <p class="subtitle">Welcome. Enter your details to continue.</p>
+
+  @if (notice) {
+  <p class="notice" role="status">{{ notice }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="field">
+      <label for="email">Email</label>
+      <input
+        id="email"
+        type="email"
+        autocomplete="email"
+        formControlName="email"
+        [attr.aria-invalid]="!!errorFor('email')"
+        [attr.aria-describedby]="errorFor('email') ? 'email-error' : null"
+      />
+      @if (errorFor('email'); as message) {
+      <p class="error" role="alert" id="email-error">{{ message }}</p>
+      }
+    </div>
+
+    <app-password-field
+      fieldId="password"
+      label="Password"
+      autocomplete="current-password"
+      [control]="form.controls.password"
+      [error]="errorFor('password')"
+    />
+
+    @if (serverError(); as message) {
+    <p class="notice error server-error" role="alert">{{ message }}</p>
+    }
+    <button class="button" type="submit" [disabled]="sending()" [attr.aria-busy]="sending()">
+      {{ sending() ? 'Signing in…' : 'Sign in' }}
+    </button>
+  </form>
+
+  <p>New here? <a routerLink="/signup">Create an account</a></p>
+</section>
