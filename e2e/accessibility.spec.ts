@@ -93,3 +93,17 @@ for (const width of [320, 768, 1280]) {
     }
   });
 }
+
+for (const [width, cardWidth] of [
+  [320, 288],
+  [1280, 416],
+]) {
+  test(`NFR-8: the card is ${cardWidth}px wide on every page at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of PAGES) {
+      await open(page, path);
+      const box = await page.locator('.card').boundingBox();
+      expect(box?.width, path).toBe(cardWidth);
+    }
+  });
+}
