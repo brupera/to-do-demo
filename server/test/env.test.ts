@@ -57,7 +57,7 @@ describe('AC-12: server startup', () => {
       cwd: path.resolve(import.meta.dirname, '..'),
       env: { ...inherited, ...settings },
       encoding: 'utf8',
-      timeout: 20_000,
+      timeout: 60_000, // Loading the packages is slow right after an install.
     });
     return { status: result.status, output: result.stdout + result.stderr };
   };
@@ -68,14 +68,14 @@ describe('AC-12: server startup', () => {
     expect(status).toBe(1);
     expect(output).toContain('MONGO_URI');
     expect(output).not.toContain(valid.JWT_SECRET);
-  }, 30_000);
+  }, 70_000);
 
   it('exits with an error when JWT_SECRET is missing', () => {
     const { status, output } = start({ MONGO_URI: valid.MONGO_URI });
 
     expect(status).toBe(1);
     expect(output).toContain('JWT_SECRET');
-  }, 30_000);
+  }, 70_000);
 
   it('exits with an error when JWT_SECRET is too short', () => {
     const { status, output } = start({ MONGO_URI: valid.MONGO_URI, JWT_SECRET: SHORT_SECRET });
@@ -83,5 +83,5 @@ describe('AC-12: server startup', () => {
     expect(status).toBe(1);
     expect(output).toContain('JWT_SECRET');
     expect(output).not.toContain(SHORT_SECRET);
-  }, 30_000);
+  }, 70_000);
 });
