@@ -1,17 +1,18 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
 import { errorHandler, notFound } from './middleware/error-handler.js';
+import { DEFAULT_RATE_LIMITS, type RateLimits } from './middleware/rate-limit.js';
 import { requestId } from './middleware/request-id.js';
+import { authRoutes } from './modules/auth/auth.routes.js';
 
 const CLIENT_ORIGIN = 'http://localhost:4200';
 
 export interface AppOptions {
   jwtSecret: string;
-  /** Requests allowed per IP address in each 15-minute window. */
-  rateLimits?: { login: number; register: number };
+  rateLimits?: RateLimits;
 }
 
-export function createApp(_options: AppOptions): Express {
+export function createApp({ jwtSecret, rateLimits = DEFAULT_RATE_LIMITS }: AppOptions): Express {
   const app = express();
   app.disable('x-powered-by');
 
@@ -19,6 +20,8 @@ export function createApp(_options: AppOptions): Express {
   // A list makes cors check the origin; a plain string would be sent to every origin.
   app.use(cors({ origin: [CLIENT_ORIGIN] }));
   app.use(express.json());
+
+  app.use('/api/auth', authRoutes(jwtSecret, rateLimits));
 
   app.use(notFound);
   app.use(errorHandler);
