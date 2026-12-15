@@ -1,6 +1,7 @@
 // Runs every workspace's tests, or only the test files given as paths from the repo root:
 //   npm test
 //   npm test -- server/test/app.test.ts
+//   npm test -- client/src/app/core/auth/auth.guard.spec.ts
 import { spawnSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -10,10 +11,14 @@ import path from 'node:path';
 // the two are mixed, so use the real path everywhere.
 const root = realpathSync.native(path.resolve(import.meta.dirname, '..'));
 const require = createRequire(path.join(root, 'package.json'));
-const vitest = path.join(path.dirname(require.resolve('vitest/package.json')), 'vitest.mjs');
+const binary = (name, file) =>
+  path.join(path.dirname(require.resolve(`${name}/package.json`)), file);
+const vitest = binary('vitest', 'vitest.mjs');
+const ng = binary('@angular/cli', 'bin/ng.js');
 
 const runners = {
   server: (files) => [vitest, 'run', ...files],
+  client: (files) => [ng, 'test', '--watch=false', ...files.flatMap((file) => ['--include', file])],
 };
 
 const filesByWorkspace = new Map();
