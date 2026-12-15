@@ -11,7 +11,7 @@ function exitWithError(error: unknown): never {
 try {
   const env = loadEnv();
   await mongoose.connect(env.MONGO_URI, { serverSelectionTimeoutMS: 5000 });
-  createApp().listen(env.PORT, (error) => {
+  createApp({ jwtSecret: env.JWT_SECRET }).listen(env.PORT, (error) => {
     if (error) exitWithError(error);
     log('info', 'server_started', { port: env.PORT });
   });

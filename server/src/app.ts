@@ -5,7 +5,13 @@ import { requestId } from './middleware/request-id.js';
 
 const CLIENT_ORIGIN = 'http://localhost:4200';
 
-export function createApp(): Express {
+export interface AppOptions {
+  jwtSecret: string;
+  /** Requests allowed per IP address in each 15-minute window. */
+  rateLimits?: { login: number; register: number };
+}
+
+export function createApp(_options: AppOptions): Express {
   const app = express();
   app.disable('x-powered-by');
 

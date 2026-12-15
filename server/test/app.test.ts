@@ -1,13 +1,15 @@
 import express from 'express';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createApp } from '../src/app.js';
+import { createApp as createAppWith } from '../src/app.js';
 import { log } from '../src/lib/logger.js';
 import { errorHandler, notFound } from '../src/middleware/error-handler.js';
 import { requestId } from '../src/middleware/request-id.js';
 
 const CLIENT_ORIGIN = 'http://localhost:4200';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+const createApp = () => createAppWith({ jwtSecret: 'your-test-secret-of-at-least-32-characters' });
 
 let logLines: string[];
 
