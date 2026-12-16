@@ -89,6 +89,14 @@ describe('SignIn', () => {
     expect(navigate).toHaveBeenCalledWith('/home');
   });
 
+  it('AC-20: sends one request when submitted twice', async () => {
+    await fill(valid);
+    await submit();
+    await submit();
+
+    http.expectOne(LOGIN);
+  });
+
   it.each([
     [{ message: 'Email or password is incorrect.' }, 401, 'Email or password is incorrect.'],
     [new ProgressEvent('error'), 0, 'Could not reach the server. Please try again.'],

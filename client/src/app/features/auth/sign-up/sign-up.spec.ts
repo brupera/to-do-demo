@@ -90,6 +90,14 @@ describe('SignUp', () => {
     http.expectNone(REGISTER);
   });
 
+  it('AC-19: ignores spaces around the name when checking its length, as the API does', async () => {
+    await fill({ ...valid, name: ` ${'a'.repeat(100)} ` });
+    await submit();
+
+    expect(errorOf('name')).toBeUndefined();
+    http.expectOne(REGISTER);
+  });
+
   it('AC-19: notices when the password changes after it was confirmed', async () => {
     await fill(valid);
     field('confirm').dispatchEvent(new Event('blur'));
