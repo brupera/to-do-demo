@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { objectError } from '../../middleware/validate.js';
 
 // bcrypt ignores everything after 72 bytes, so longer passwords are refused.
 const MAX_PASSWORD_BYTES = 72;
@@ -15,11 +16,6 @@ const password = z
     (value) => Buffer.byteLength(value) <= MAX_PASSWORD_BYTES,
     'Password must be at most 72 bytes.',
   );
-
-const objectError: z.core.$ZodErrorMap = (issue) =>
-  issue.code === 'unrecognized_keys'
-    ? 'Unknown fields are not allowed.'
-    : 'Request body must be a JSON object.';
 
 export const registerSchema = z.strictObject(
   {
