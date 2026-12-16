@@ -4,6 +4,7 @@ import { errorHandler, notFound } from './middleware/error-handler.js';
 import { DEFAULT_RATE_LIMITS, type RateLimits } from './middleware/rate-limit.js';
 import { requestId } from './middleware/request-id.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
+import { tasksRoutes } from './modules/tasks/tasks.routes.js';
 
 const CLIENT_ORIGIN = 'http://localhost:4200';
 
@@ -22,6 +23,7 @@ export function createApp({ jwtSecret, rateLimits = DEFAULT_RATE_LIMITS }: AppOp
   app.use(express.json());
 
   app.use('/api/auth', authRoutes(jwtSecret, rateLimits));
+  app.use('/api/tasks', tasksRoutes(jwtSecret));
 
   app.use(notFound);
   app.use(errorHandler);
