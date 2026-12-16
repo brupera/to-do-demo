@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService, type User } from '../../core/auth/auth.service';
+import { Tasks } from '../tasks/tasks';
 
 @Component({
   selector: 'app-home',
+  imports: [Tasks],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="card">
@@ -15,6 +17,7 @@ import { AuthService, type User } from '../../core/auth/auth.service';
       } @else {
         <p class="subtitle" role="status">Loading…</p>
       }
+      <app-tasks />
       <button class="button" type="button" (click)="auth.logout()">Logout</button>
     </section>
   `,

@@ -1,0 +1,42 @@
+@if (tasks(); as list) {
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <div class="field">
+    <label for="title">New task</label>
+    <input
+      #field
+      id="title"
+      type="text"
+      autocomplete="off"
+      formControlName="title"
+      [readonly]="sending()"
+      [attr.aria-invalid]="!!titleError()"
+      [attr.aria-describedby]="titleError() ? 'title-error' : null"
+    />
+    @if (titleError(); as message) {
+    <p class="error" role="alert" id="title-error">{{ message }}</p>
+    }
+  </div>
+
+  @if (serverError(); as message) {
+  <p class="notice error" role="alert">{{ message }}</p>
+  }
+  <button class="button" type="submit" [disabled]="sending()" [attr.aria-busy]="sending()">
+    {{ sending() ? 'Adding…' : 'Add task' }}
+  </button>
+  <p class="hint" role="status">{{ added() ? 'Task added.' : '' }}</p>
+</form>
+
+<h2 id="tasks-heading">Your tasks</h2>
+@if (list.length) {
+<ul aria-labelledby="tasks-heading">
+  @for (task of list; track task.id) {
+  <li>{{ task.title }}</li>
+  }
+</ul>
+} @else {
+<p class="hint">No tasks yet. Add your first one above.</p>
+} } @else if (loadFailed()) {
+<p class="notice error" role="alert">Could not load your tasks. Reload to try again.</p>
+} @else {
+<p class="hint" role="status">Loading tasks…</p>
+}
