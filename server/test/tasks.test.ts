@@ -77,9 +77,10 @@ describe('AC-3: list tasks', () => {
       createdAt: new Date(createdAt),
     });
     await tasks().insertMany([
-      task('2', 'Same moment, higher ID', '2026-12-15T10:00:00Z'),
-      task('3', 'Oldest, highest ID', '2026-12-14T10:00:00Z'),
+      // Inserted lower ID first, so the order they were saved in is not the expected one.
       task('1', 'Same moment, lower ID', '2026-12-15T10:00:00Z'),
+      task('3', 'Oldest, highest ID', '2026-12-14T10:00:00Z'),
+      task('2', 'Same moment, higher ID', '2026-12-15T10:00:00Z'),
       task('0', 'Newest, lowest ID', '2026-12-16T10:00:00Z'),
     ]);
 
