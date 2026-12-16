@@ -5,7 +5,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { PasswordField } from '../password-field';
-import { emailAddress, maxPasswordBytes, passwordsMatch } from '../validators';
+import { emailAddress, maxNameLength, maxPasswordBytes, passwordsMatch } from '../validators';
 
 const MESSAGES = {
   name: {
@@ -38,7 +38,7 @@ export class SignUp {
 
   protected readonly form = inject(NonNullableFormBuilder).group(
     {
-      name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)]],
+      name: ['', [Validators.required, Validators.pattern(/\S/), maxNameLength]],
       email: ['', [Validators.required, emailAddress]],
       password: ['', [Validators.required, Validators.minLength(8), maxPasswordBytes]],
       confirm: ['', Validators.required],
