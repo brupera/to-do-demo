@@ -1,3 +1,4 @@
+import jwt from 'jsonwebtoken';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 import request from 'supertest';
@@ -20,6 +21,7 @@ export function useDatabase(): void {
 
   afterEach(async () => {
     await users().deleteMany({});
+    await tasks().deleteMany({});
   });
 
   afterAll(async () => {
@@ -28,8 +30,9 @@ export function useDatabase(): void {
   });
 }
 
-/** The raw collection, so tests see exactly what is stored. */
+/** The raw collections, so tests see exactly what is stored. */
 export const users = () => mongoose.connection.collection('users');
+export const tasks = () => mongoose.connection.collection('tasks');
 
 /** A fresh app with its own rate-limit counts. */
 export const api = (options: Partial<AppOptions> = {}) =>
@@ -45,3 +48,21 @@ export const me = (client: ReturnType<typeof api>, token?: string) => {
   const req = client.get('/api/auth/me');
   return token === undefined ? req : req.set('Authorization', `Bearer ${token}`);
 };
+
+/** Creates a user and a token for them directly, which skips the slow password hashing. */
+export async function signIn({ name, email }: { name: string; email: string } = ada) {
+  const { insertedId } = await users().insertOne({ name, email, passwordHash: 'unused' });
+  const userId = String(insertedId);
+  const token = jwt.sign({}, JWT_SECRET, {
+    subject: userId,
+    algorithm: 'HS256',
+    expiresIn: '1h',
+  });
+  return { token, userId };
+}
+
+export const addTask = (client: ReturnType<typeof api>, token: string, body: object) =>
+  client.post('/api/tasks').set('Authorization', `Bearer ${token}`).send(body);
+
+export const listTasks = (client: ReturnType<typeof api>, token: string) =>
+  client.get('/api/tasks').set('Authorization', `Bearer ${token}`);
