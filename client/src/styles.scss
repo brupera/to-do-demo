@@ -1,0 +1,54 @@
+@use 'styles/theme';
+@use 'styles/forms';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  position: relative;
+  min-height: 100dvh;
+  margin: 0;
+  background: linear-gradient(135deg, var(--color-background-start), var(--color-background-end))
+    fixed;
+  color: var(--color-text);
+  font-family: var(--font);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--color-link);
+  font-weight: 500;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  // Leaves room for the theme toggle above the card.
+  padding: calc(var(--space-8) + 2.75rem) var(--space-4) var(--space-8);
+
+  // The page component, which would otherwise shrink to fit its content.
+  > * {
+    width: 100%;
+    max-width: 26rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation-duration: 2s !important;
+  }
+}

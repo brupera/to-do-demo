@@ -1,0 +1,62 @@
+// Every colour, space, radius and shadow in the app comes from here.
+// Dark mode overrides the colour variables only.
+
+@mixin dark-colors {
+  color-scheme: dark;
+  --color-background-start: #1e1b4b;
+  --color-background-end: #3b0764;
+  --color-card: rgb(20 16 45 / 72%);
+  --color-card-border: rgb(255 255 255 / 14%);
+  --color-text: #f5f3ff;
+  --color-text-muted: #c7c4e0;
+  --color-link: #c4b5fd;
+  --color-input-background: rgb(10 8 28 / 60%);
+  --color-input-border: #8d88b8;
+  --color-focus: #a5b4fc;
+  --color-error: #fca5a5;
+  --color-shadow: rgb(0 0 0 / 40%);
+}
+
+:root {
+  color-scheme: light;
+  --color-background-start: #c7d2fe;
+  --color-background-end: #ddd6fe;
+  --color-card: rgb(255 255 255 / 78%);
+  --color-card-border: rgb(255 255 255 / 70%);
+  --color-text: #1e1b4b;
+  --color-text-muted: #4b4a68;
+  --color-link: #4338ca;
+  --color-input-background: rgb(255 255 255 / 85%);
+  --color-input-border: #7a7896;
+  --color-focus: #4f46e5;
+  --color-error: #b91c1c;
+  --color-shadow: rgb(49 46 129 / 18%);
+
+  // The same in both themes: white text on these passes 4.5:1.
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-on-primary: #ffffff;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --shadow-card: 0 12px 40px var(--color-shadow);
+  --font: 'Inter', system-ui, sans-serif;
+}
+
+// Follows the device unless the user has chosen light.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-colors;
+  }
+}
+
+:root[data-theme='dark'] {
+  @include dark-colors;
+}

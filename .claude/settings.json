@@ -1,0 +1,14 @@
+{
+  "extraKnownMarketplaces": {
+    "ps-sdlc": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/brupera/platform-ai-sdlc-kit.git"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "sdlc-core@ps-sdlc": true,
+    "stack-angular-node@ps-sdlc": true
+  }
+}
