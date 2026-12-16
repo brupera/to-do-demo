@@ -6,10 +6,10 @@ A small to-do web app where users create, complete and delete tasks. It exists t
 
 ## Modules
 
-| Module                              | Folder    | State                            |
-| ----------------------------------- | --------- | -------------------------------- |
-| Backend: Express and TypeScript API | `server/` | Register, login and current user |
-| Frontend: Angular                   | `client/` | Sign up, sign in and home pages  |
+| Module                              | Folder    | State                                                     |
+| ----------------------------------- | --------- | --------------------------------------------------------- |
+| Backend: Express and TypeScript API | `server/` | Register, login, current user and tasks                   |
+| Frontend: Angular                   | `client/` | Sign up, sign in and home pages; adding and listing tasks |
 
 Inside `server/src`:
 
@@ -18,12 +18,12 @@ Inside `server/src`:
 - `config/` reads and validates settings.
 - `lib/` holds the logger.
 - `middleware/` holds request IDs, error handling, input validation, rate limits and the sign-in check (`requireAuth`).
-- `modules/` holds one folder per feature. `modules/auth/` has the routes, controller, service, schemas, token code and user model.
+- `modules/` holds one folder per feature. `modules/auth/` has the routes, controller, service, schemas, token code and user model. `modules/tasks/` has the same layout with a task model.
 
 Inside `client/src`:
 
 - `app/core/` holds what the whole app shares: `auth/` (service, interceptor, guard) and `theme/` (service and toggle).
-- `app/features/` holds one folder per feature: `auth/` (sign up, sign in) and `home/`. Each page loads only when it is opened.
+- `app/features/` holds one folder per feature: `auth/` (sign up, sign in), `home/` and `tasks/` (the form and list shown on the home page). Each page loads only when it is opened.
 - `styles/_theme.scss` holds every colour, space, radius and shadow as CSS variables. `styles/_forms.scss` holds the card, field and button styles.
 - `environments/environment.ts` holds the API address.
 
@@ -53,7 +53,15 @@ In the client:
 - `authGuard` sends visitors without an unexpired token to `/signin`. It only decides which page to show; the API does the real check.
 - `ThemeService` follows the device's light/dark setting until the user picks a theme, which is kept in localStorage.
 
-Logs are one JSON object per line on standard output, with emails masked.
+### Tasks
+
+- Both task routes use `requireAuth`. The owner always comes from the token, never from the request, so users can add to and read only their own list.
+- **Add** trims the title and saves it. The 200-character limit is in the API's schema and not in the Mongoose model, because a Mongoose length error would put the whole title in the logs.
+- **List** returns all of the user's tasks, newest first. There is no paging, rate limit or maximum number of tasks; limits are required before any deployment.
+- On `/home`, the form and list appear once the tasks have loaded. A new task goes to the top without reloading the list.
+- Tasks cannot be edited, completed or deleted yet.
+
+Logs are one JSON object per line on standard output, with emails masked. Task titles are never logged.
 
 ## External systems
 
@@ -62,6 +70,7 @@ Logs are one JSON object per line on standard output, with emails masked.
 | Collection | Fields                                                    | Notes                                                                                                |
 | ---------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `users`    | `name`, `email`, `passwordHash`, `createdAt`, `updatedAt` | Unique index on `email`, stored in lower case. Queries leave out `passwordHash` unless asked for it. |
+| `tasks`    | `userId`, `title`, `createdAt`, `updatedAt`               | Index on `userId`, then `createdAt` and `_id`, newest first.                                         |
 
 ## Environments
 
